@@ -1,6 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum PlayerState
+{
+    Normal,
+
+    pickup,
+}
+
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private Animator animator;
@@ -16,6 +23,8 @@ public class PlayerController : MonoBehaviour
 
     private CharacterController controller;
     private float verticalVeolocity;
+
+    private PlayerState currentState = PlayerState.Normal;
 
     private void Awake()
     {
@@ -39,6 +48,15 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        ApplyGravity();
+
+        if (currentState != PlayerState.Normal) return;
+
+        HandleMovement(keyboard);
+    }
+
+    private void HandleMovement(Keyboard keyboard)
+    {
         Vector2 input = Vector2.zero;
 
         if (keyboard.aKey.isPressed)
@@ -77,14 +95,29 @@ public class PlayerController : MonoBehaviour
         controller.Move(moveDirection * currentSpeed * Time.deltaTime);
 
         //6. 이동 방향으로 회전
-        if(moveDirection.sqrMagnitude > 0.001f)
+        if (moveDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         }
 
+        //8. Idle, Walk, Run 애니메이션
+
+        float animationSpeed = 0f;
+
+        if (moveDirection.sqrMagnitude > 0.001f)
+        {
+            animationSpeed = isRunning ? 1f : 0.5f;
+        }
+
+        animator.SetFloat("speed", animationSpeed, 0.1f, Time.deltaTime);
+    }
+
+
+    private void ApplyGravity()
+    {
         //7. 기본 중력 설정
-        if(controller.isGrounded && verticalVeolocity < 0f)
+        if (controller.isGrounded && verticalVeolocity < 0f)
         {
             verticalVeolocity = -2f;
         }
@@ -92,18 +125,19 @@ public class PlayerController : MonoBehaviour
         {
             verticalVeolocity += gravity * Time.deltaTime;
         }
+    }
 
-        controller.Move(Vector3.up * verticalVeolocity * Time.deltaTime);
+    public void ChangeState(PlayerState newState)
+    {
+        currentState = newState;
 
-        //8. Idle, Walk, Run 애니메이션
-
-        float animationSpeed = 0f;
-
-        if(moveDirection.sqrMagnitude > 0.001f)
+        if (currentState != PlayerState.Normal)
         {
-            animationSpeed = isRunning ? 1f : 0.5f;
+            animator.SetFloat("speed", 0);
         }
 
-        animator.SetFloat("speed", animationSpeed, 0.1f, Time.deltaTime);
+        Debug.Log("현재 상태 : " + currentState);
     }
 }
+
+
