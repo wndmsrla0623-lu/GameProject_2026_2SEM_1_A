@@ -146,7 +146,7 @@ public class PlayerPickup : MonoBehaviour
         }
 
         //줍기 상태로 변경하여 이동을 막는다.
-        playerController.ChangeState(PlayerState.pickup);
+        playerController.ChangeState(PlayerState.Pickup);
         //전환선 없이 Pickup01 상태로 이동한다.
         animator.CrossFade("PickUp01", 0.1f);
         //손이 아이템에 닿는 시점까지 기다린다.
