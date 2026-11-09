@@ -10,6 +10,10 @@ public class PickupItem : MonoBehaviour
 
     [SerializeField] QuestManager questManager;
 
+    [TextArea]
+
+    [SerializeField] private string description = "아이템 설명이 없습니다. ";
+
     [Header("화면 연출")]
 
     [SerializeField] private float rotationSpeed = 60f;
@@ -52,7 +56,7 @@ public class PickupItem : MonoBehaviour
             return;
         }
 
-        if (inventory.AddItem(itemName, amount) == false)
+        if (inventory.AddItem(itemName, amount, description) == false)
         {
             return;
         }
